@@ -231,12 +231,16 @@ class SalesDataStore:
             yoy_label = f"vs {selected_year - 1}"
         else:
             cy_years = set(all_years)
-            # Only compare years that have a matching prior year (e.g., 2018-2019 vs 2017-2018)
-            comparable_cy_years = {y for y in all_years if (y - 1) in cy_years}
-            comparable_py_years = {y - 1 for y in comparable_cy_years}
-            yoy_cy_records = [r for r in dim_filtered if r["year"] in comparable_cy_years]
-            yoy_py_records = [r for r in dim_filtered if r["year"] in comparable_py_years]
-            yoy_label = "YoY (2018-2019 vs 2017-2018)"
+            # Default YoY KPI comparison compares the latest year against the prior year (2019 vs 2018)
+            latest_year = max(all_years) if all_years else None
+            if latest_year is not None and (latest_year - 1) in cy_years:
+                yoy_cy_records = [r for r in dim_filtered if r["year"] == latest_year]
+                yoy_py_records = [r for r in dim_filtered if r["year"] == (latest_year - 1)]
+                yoy_label = f"{latest_year} vs {latest_year - 1}"
+            else:
+                yoy_cy_records = []
+                yoy_py_records = []
+                yoy_label = "No PY data"
 
         cy_records = [r for r in dim_filtered if r["year"] in cy_years]
         py_records = [r for r in dim_filtered if r["year"] in (

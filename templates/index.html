@@ -923,7 +923,7 @@
       const pBadge = k.profit_yoy_pct === null
         ? `<span class="badge neutral">No LY data</span>`
         : `<span class="badge ${k.profit_yoy_pct >= 0 ? "good" : "bad"}">${k.profit_yoy_pct >= 0 ? "▲" : "▼"} ${fmtPct(k.profit_yoy_pct)}</span>`;
-      document.getElementById("kpiProfitMeta").innerHTML = `${pBadge} <span>LY ${fmtMoney(k.profit_py)}</span>`;
+      document.getElementById("kpiProfitMeta").innerHTML = `${pBadge} <span>${esc(meta.yoy_label)} (${fmtMoney(k.profit_py)})</span>`;
 
       document.getElementById("kpiMarginMeta").innerHTML = `<span class="badge ${k.profit_margin >= 0.35 ? "good" : "neutral"}">${k.profit_margin >= 0.35 ? "Healthy Margin" : "Margin"}</span> <span>Cost ${fmtMoney(k.total_sales - k.total_profit)}</span>`;
     }
