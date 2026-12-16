@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Data Visualization Dashboard</title>
+  <style>
+    :root {
+      --bg-canvas: #F0EEF8;
+      --bg-card: #FFFFFF;
+      --bg-neutral: #EFEDFB;
+      --text-main: #111111;
+      --text-secondary: #5D5C60;
+      --text-muted: #8E8C93;
+      --border: #E2DFF0;
+      --accent-green: #59A33A;
+      --accent-navy: #2D386D;
+      --accent-gold: #AD8F21;
+      --accent-red: #7B1C25;
+      --accent-blue: #5C97D2;
+      --accent-purple: #661F89;
+      --accent-orange: #E56E1D;
+      --accent-forest: #14482C;
+      --good: #27A481;
+      --bad: #E56E1D;
+      --shadow: 0 2px 10px rgba(45, 56, 109, 0.07);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #2D386D 0%, #1E264D 100%);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--accent-navy);
+    }
+
+    .action-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .action-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .action-btn.primary {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+    .action-btn.primary:hover { background: #4d9031; }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+
+    /* Slicers */
+    .slicers-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+      box-shadow: var(--shadow);
+    }
+
+    .slicer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slicer label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .slicer select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-neutral);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .slicer select:focus {
+      outline: 2px solid var(--accent-navy);
+      background: #FFFFFF;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--accent-navy);
+      color: var(--accent-navy);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip span { font-weight: 700; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--kpi-accent, var(--accent-green));
+    }
+
+    .kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--bg-neutral);
+      padding: 7px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .kpi-body { flex: 1; min-width: 0; }
+
+    .kpi-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin: 2px 0;
+    }
+
+    .kpi-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    .badge.good { background: rgba(39, 164, 129, 0.14); color: #167a5e; }
+    .badge.bad { background: rgba(229, 110, 29, 0.15); color: #b84d08; }
+    .badge.neutral { background: rgba(45, 56, 109, 0.1); color: var(--accent-navy); }
+
+    /* Charts Grid */
+    .charts-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .charts-row-3 {
+      display: grid;
+      grid-template-columns: 1.05fr 1.1fr 1.15fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1100px) {
+      .charts-row-3 { grid-template-columns: 1fr; }
+      .charts-row-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-box {
+      width: 100%;
+      flex: 1;
+      min-height: 250px;
+      position: relative;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .clickable { cursor: pointer; }
+    .clickable:hover { opacity: 0.84; }
+
+    /* Donut layout */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      height: 100%;
+    }
+
+    .donut-svg-wrap {
+      width: 205px;
+      height: 205px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    .donut-legend {
+      flex: 1;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .donut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .donut-row:hover { background: var(--bg-neutral); }
+    .donut-row.selected { background: rgba(45, 56, 109, 0.12); font-weight: 700; }
+
+    .donut-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .donut-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Table */
+    .table-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-neutral);
+      font-size: 0.84rem;
+      min-width: 240px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 410px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.77rem;
+    }
+
+    th, td {
+      padding: 7px 9px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-neutral);
+      color: var(--accent-navy);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:hover td { background: #FAF9FE; }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(17, 17, 25, 0.94);
+      color: #FFFFFF;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+      display: none;
+      max-width: 260px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/images/1.png" alt="Sales Logo" class="brand-logo" />
+      <div>
+        <h1>Sales Data Visualization Dashboard</h1>
+        <div class="brand-sub" id="metaStatus">Loading dataset from report.xlsx...</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="tab-group" role="tablist">
+        <button class="tab-btn active" data-tab="page1" onclick="switchTab('page1')">Sales Dashboard</button>
+        <button class="tab-btn" data-tab="page2" onclick="switchTab('page2')">Detailed Analytics</button>
+      </div>
+      <button class="action-btn" onclick="resetFilters()">Reset Filters</button>
+      <button class="action-btn primary" onclick="reloadExcel()">Refresh Excel</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Slicers -->
+    <section class="slicers-bar" aria-label="Dashboard Slicers">
+      <div class="slicer">
+        <label for="fYear">Year</label>
+        <select id="fYear" onchange="applyFilters()"></select>
+      </div>
+      <div class="slicer">
+        <label for="fMonth">Month</label>
+        <select id="fMonth" onchange="applyFilters()"></select>
+      </div>
+      <div class="slicer">
+        <label for="fCity">City</label>
+        <select id="fCity" onchange="applyFilters()"></select>
+      </div>
+      <div class="slicer">
+        <label for="fProduct">Product Name</label>
+        <select id="fProduct" onchange="applyFilters()"></select>
+      </div>
+      <div class="slicer">
+        <label for="fChannel">Channel</label>
+        <select id="fChannel" onchange="applyFilters()"></select>
+      </div>
+    </section>
+
+    <div class="filter-chips" id="activeChips"></div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--kpi-accent: #59A33A;">
+        <img src="/images/1.png" alt="Total Sales" class="kpi-icon" />
+        <div class="kpi-body">
+          <div class="kpi-title">Total Sales</div>
+          <div class="kpi-value" id="kpiSales">-</div>
+          <div class="kpi-meta" id="kpiSalesMeta"></div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent: #2D386D;">
+        <img src="/images/3.png" alt="Products Sold" class="kpi-icon" />
+        <div class="kpi-body">
+          <div class="kpi-title">Products Sold</div>
+          <div class="kpi-value" id="kpiQty">-</div>
+          <div class="kpi-meta" id="kpiQtyMeta"></div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent: #AD8F21;">
+        <img src="/images/4.png" alt="Total Profit" class="kpi-icon" />
+        <div class="kpi-body">
+          <div class="kpi-title">Total Profit</div>
+          <div class="kpi-value" id="kpiProfit">-</div>
+          <div class="kpi-meta" id="kpiProfitMeta"></div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent: #661F89;">
+        <img src="/images/2.png" alt="Profit Margin" class="kpi-icon" />
+        <div class="kpi-body">
+          <div class="kpi-title">Profit Margin</div>
+          <div class="kpi-value" id="kpiMargin">-</div>
+          <div class="kpi-meta" id="kpiMarginMeta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 1: Main Sales Dashboard -->
+    <section id="page1">
+      <div class="charts-row-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Sales CY vs Sales PY by Product Name</div>
+              <div class="card-subtitle">Click a product bar to cross-filter the dashboard</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#59A33A"></i>Sales CY</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#2D386D"></i>Sales PY</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chartProductCombo"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Sales CY vs Sales PY by Month</div>
+              <div class="card-subtitle">Monthly sales performance &amp; prior-year trendline</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#5C97D2"></i>Sales CY</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#E56E1D"></i>Sales PY</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chartMonthCombo"></div>
+        </div>
+      </div>
+
+      <div class="charts-row-3">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Top 5 Cities by Sales</div>
+              <div class="card-subtitle">Click a city to filter</div>
+            </div>
+          </div>
+          <div class="chart-box" id="chartCityDonut"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Profit &amp; Profit LY by Channel</div>
+              <div class="card-subtitle">Click a channel to cross-filter</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#27A481"></i>Profit CY</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#AD8F21"></i>Profit LY</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chartChannelArea"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Top 10 Customers: Sales CY vs PY</div>
+              <div class="card-subtitle">Highest revenue accounts</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#2D386D"></i>CY</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#C5C2DC"></i>PY</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chartCustomersBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: Detailed Analytics (Sales Dashboard 2) -->
+    <section id="page2" class="hidden">
+      <div class="charts-row-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Product Share: CY vs PY Mix (%)</div>
+              <div class="card-subtitle">100% stacked comparison across top products</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#59A33A"></i>Sales CY %</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#2D386D"></i>Sales PY %</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chartProductShare"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Monthly Sales Trend (CY vs PY Line)</div>
+              <div class="card-subtitle">Year-over-year trajectory across periods</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#59A33A"></i>Sales CY</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#7B1C25"></i>Sales PY</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chartMonthLine"></div>
+        </div>
+      </div>
+
+      <div class="charts-row-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Channel Profit &amp; Margin Comparison</div>
+              <div class="card-subtitle">Profit CY vs Profit LY and Margin %</div>
+            </div>
+          </div>
+          <div class="chart-box" id="chartChannelColumns"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Customer Performance Breakdown</div>
+              <div class="card-subtitle">Search and sort all customers</div>
+            </div>
+            <input type="text" id="custSearch" class="search-input" placeholder="Search customer name..." oninput="renderCustomerTable()" />
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th onclick="sortTable('customer')">Customer</th>
+                  <th class="num" onclick="sortTable('orders')">Orders</th>
+                  <th class="num" onclick="sortTable('qty')">Units</th>
+                  <th class="num" onclick="sortTable('sales')">Sales CY</th>
+                  <th class="num" onclick="sortTable('sales_py')">Sales PY</th>
+                  <th class="num" onclick="sortTable('profit')">Profit</th>
+                  <th class="num" onclick="sortTable('margin')">Margin %</th>
+                </tr>
+              </thead>
+              <tbody id="custTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Local Sales Analytics Dashboard • Powered directly by <code>report.xlsx</code> • Owner: Sourabh Kumar
+    </div>
+  </main>
+
+  <div id="tooltip"></div>
+
+  <script>
+    const PALETTE = ["#59A33A", "#2D386D", "#AD8F21", "#7B1C25", "#5C97D2", "#661F89", "#E56E1D", "#14482C"];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    let currentData = null;
+    let filtersInitialized = false;
+    const urlParams = new URLSearchParams(window.location.search);
+    let activeTab = urlParams.get("tab") === "page2" ? "page2" : "page1";
+    let tableSort = { key: "sales", dir: "desc" };
+
+    const state = {
+      year: urlParams.get("year") || "All",
+      month: urlParams.get("month") || "All",
+      city: urlParams.get("city") || "All",
+      product: urlParams.get("product") || "All",
+      channel: urlParams.get("channel") || "All",
+    };
+
+    if (activeTab !== "page1") {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === activeTab);
+      });
+      document.getElementById("page1").classList.toggle("hidden", activeTab !== "page1");
+      document.getElementById("page2").classList.toggle("hidden", activeTab !== "page2");
+    }
+
+    const tooltip = document.getElementById("tooltip");
+
+    function fmtMoney(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "-";
+      const abs = Math.abs(n);
+      if (abs >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+      if (abs >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+      return "$" + n.toFixed(0);
+    }
+
+    function fmtFullMoney(n) {
+      return "$" + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtInt(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return "N/A";
+      return (v * 100).toFixed(1) + "%";
+    }
+
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.display = "block";
+      const pad = 12;
+      let left = evt.clientX + pad;
+      let top = evt.clientY + pad;
+      if (left + 260 > window.innerWidth) left = evt.clientX - 260 - pad;
+      if (top + 110 > window.innerHeight) top = evt.clientY - 90;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+    }
+
+    function hideTip() {
+      tooltip.style.display = "none";
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.getElementById("page1").classList.toggle("hidden", tab !== "page1");
+      document.getElementById("page2").classList.toggle("hidden", tab !== "page2");
+      if (currentData) renderCharts();
+    }
+
+    function populateSelect(id, options, selected, formatter) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = '<option value="All">All</option>';
+      options.forEach((opt) => {
+        const o = document.createElement("option");
+        o.value = String(opt);
+        o.textContent = formatter ? formatter(opt) : String(opt);
+        if (String(opt) === String(selected)) o.selected = true;
+        sel.appendChild(o);
+      });
+      if (selected === "All") sel.value = "All";
+    }
+
+    async function fetchDashboard() {
+      const qs = new URLSearchParams(state).toString();
+      const res = await fetch("/api/dashboard?" + qs);
+      const data = await res.json();
+      currentData = data;
+
+      if (!filtersInitialized) {
+        populateSelect("fYear", data.filters.years, state.year);
+        populateSelect("fMonth", data.filters.months, state.month, (m) => MONTHS[m - 1]);
+        populateSelect("fCity", data.filters.cities, state.city);
+        populateSelect("fProduct", data.filters.products, state.product);
+        populateSelect("fChannel", data.filters.channels, state.channel);
+        filtersInitialized = true;
+      }
+
+      document.getElementById("metaStatus").textContent =
+        `${fmtInt(data.meta.filtered_rows)} orders shown (of ${fmtInt(data.meta.total_rows)} total) • Loaded ${data.meta.loaded_at}`;
+
+      renderChips();
+      renderKPIs();
+      renderCharts();
+    }
+
+    function applyFilters() {
+      state.year = document.getElementById("fYear").value;
+      state.month = document.getElementById("fMonth").value;
+      state.city = document.getElementById("fCity").value;
+      state.product = document.getElementById("fProduct").value;
+      state.channel = document.getElementById("fChannel").value;
+      fetchDashboard();
+    }
+
+    function toggleFilter(key, val) {
+      state[key] = state[key] === String(val) ? "All" : String(val);
+      const mapId = { year: "fYear", month: "fMonth", city: "fCity", product: "fProduct", channel: "fChannel" };
+      document.getElementById(mapId[key]).value = state[key];
+      fetchDashboard();
+    }
+
+    function resetFilters() {
+      state.year = "All";
+      state.month = "All";
+      state.city = "All";
+      state.product = "All";
+      state.channel = "All";
+      ["fYear", "fMonth", "fCity", "fProduct", "fChannel"].forEach((id) => {
+        document.getElementById(id).value = "All";
+      });
+      fetchDashboard();
+    }
+
+    async function reloadExcel() {
+      await fetch("/api/reload");
+      filtersInitialized = false;
+      fetchDashboard();
+    }
+
+    function renderChips() {
+      const el = document.getElementById("activeChips");
+      const active = Object.entries(state).filter(([, v]) => v !== "All");
+      if (!active.length) {
+        el.innerHTML = "<span>Active Filters:</span> <em>None (showing full dataset across 2017–2019)</em>";
+        return;
+      }
+      el.innerHTML = "<span>Active Filters:</span> " + active.map(([k, v]) => {
+        const label = k === "month" ? MONTHS[Number(v) - 1] : v;
+        return `<button class="chip" onclick="toggleFilter('${k}', '${esc(v)}')">${esc(k.toUpperCase())}: <span>${esc(label)}</span> ✕</button>`;
+      }).join("");
+    }
+
+    function renderKPIs() {
+      const k = currentData.kpis;
+      const meta = currentData.meta;
+      document.getElementById("kpiSales").textContent = fmtMoney(k.total_sales);
+      document.getElementById("kpiQty").textContent = fmtInt(k.products_sold);
+      document.getElementById("kpiProfit").textContent = fmtMoney(k.total_profit);
+      document.getElementById("kpiMargin").textContent = fmtPct(k.profit_margin);
+
+      const sBadge = k.sales_yoy_pct === null
+        ? `<span class="badge neutral">No PY data</span>`
+        : `<span class="badge ${k.sales_yoy_pct >= 0 ? "good" : "bad"}">${k.sales_yoy_pct >= 0 ? "▲" : "▼"} ${fmtPct(k.sales_yoy_pct)}</span>`;
+      document.getElementById("kpiSalesMeta").innerHTML = `${sBadge} <span>${esc(meta.yoy_label)} (${fmtMoney(k.sales_py)})</span>`;
+
+      document.getElementById("kpiQtyMeta").innerHTML = `<span class="badge neutral">${fmtInt(k.total_orders)} Orders</span> <span>Avg ${k.total_orders ? (k.products_sold / k.total_orders).toFixed(1) : 0} units/order</span>`;
+
+      const pBadge = k.profit_yoy_pct === null
+        ? `<span class="badge neutral">No LY data</span>`
+        : `<span class="badge ${k.profit_yoy_pct >= 0 ? "good" : "bad"}">${k.profit_yoy_pct >= 0 ? "▲" : "▼"} ${fmtPct(k.profit_yoy_pct)}</span>`;
+      document.getElementById("kpiProfitMeta").innerHTML = `${pBadge} <span>LY ${fmtMoney(k.profit_py)}</span>`;
+
+      document.getElementById("kpiMarginMeta").innerHTML = `<span class="badge ${k.profit_margin >= 0.35 ? "good" : "neutral"}">${k.profit_margin >= 0.35 ? "Healthy Margin" : "Margin"}</span> <span>Cost ${fmtMoney(k.total_sales - k.total_profit)}</span>`;
+    }
+
+    function renderCharts() {
+      if (activeTab === "page1") {
+        renderComboChart("chartProductCombo", currentData.charts.by_product, {
+          labelKey: "product",
+          barKey: "sales",
+          lineKey: "sales_py",
+          barColor: "#59A33A",
+          lineColor: "#2D386D",
+          filterKey: "product",
+          activeVal: state.product,
+          shortLabel: (s) => s.replace("Product ", "P"),
+        });
+        renderComboChart("chartMonthCombo", currentData.charts.by_month, {
+          labelKey: "label",
+          barKey: "sales",
+          lineKey: "sales_py",
+          barColor: "#5C97D2",
+          lineColor: "#E56E1D",
+          filterKey: "month",
+          filterValueKey: "month",
+          activeVal: state.month,
+          shortLabel: (s) => s.length > 6 ? s.slice(0, 3) + " '" + s.slice(-2) : s,
+        });
+        renderCityDonut("chartCityDonut", currentData.charts.top_cities);
+        renderChannelArea("chartChannelArea", currentData.charts.by_channel);
+        renderCustomersBar("chartCustomersBar", currentData.charts.top_customers);
+      } else {
+        renderProductShare("chartProductShare", currentData.charts.by_product);
+        renderLineChart("chartMonthLine", currentData.charts.by_month);
+        renderChannelColumns("chartChannelColumns", currentData.charts.by_channel);
+        renderCustomerTable();
+      }
+    }
+
+    function renderComboChart(containerId, items, cfg) {
+      const box = document.getElementById(containerId);
+      if (!items.length) { box.innerHTML = "<div style='padding:40px;text-align:center;color:#8E8C93'>No matching data</div>"; return; }
+      const W = 580, H = 250;
+      const pad = { top: 18, right: 16, bottom: 44, left: 54 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+
+      const maxVal = Math.max(1, ...items.map((d) => Math.max(d[cfg.barKey], d[cfg.lineKey])));
+      const step = cw / items.length;
+      const barW = Math.max(6, Math.min(26, step * 0.62));
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + ch - (ch * i) / 4;
+        const val = (maxVal * i) / 4;
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#ECEAF6" stroke-width="1"/>`;
+        grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8E8C93">${fmtMoney(val)}</text>`;
+      }
+
+      let bars = "";
+      const pts = [];
+      let xLabels = "";
+      const labelStep = items.length > 16 ? Math.ceil(items.length / 12) : 1;
+
+      items.forEach((d, i) => {
+        const cx = pad.left + i * step + step / 2;
+        const bh = (d[cfg.barKey] / maxVal) * ch;
+        const by = pad.top + ch - bh;
+        const ly = pad.top + ch - (d[cfg.lineKey] / maxVal) * ch;
+        pts.push(`${cx.toFixed(1)},${ly.toFixed(1)}`);
+
+        const fVal = cfg.filterValueKey ? d[cfg.filterValueKey] : d[cfg.labelKey];
+        const isSel = cfg.activeVal !== "All" && String(cfg.activeVal) === String(fVal);
+        const opacity = cfg.activeVal === "All" || isSel ? "1" : "0.35";
+
+        bars += `<rect class="clickable" x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="3" fill="${cfg.barColor}" opacity="${opacity}"
+          data-tip="${esc(d[cfg.labelKey])}|${fmtFullMoney(d[cfg.barKey])}|${fmtFullMoney(d[cfg.lineKey])}"
+          onclick="toggleFilter('${cfg.filterKey}', '${esc(fVal)}')" />`;
+
+        if (i % labelStep === 0) {
+          const txt = cfg.shortLabel ? cfg.shortLabel(d[cfg.labelKey]) : d[cfg.labelKey];
+          xLabels += `<text x="${cx.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="9.5" fill="#5D5C60">${esc(txt)}</text>`;
+        }
+      });
+
+      const linePath = pts.length > 1 ? `<polyline fill="none" stroke="${cfg.lineColor}" stroke-width="2.4" points="${pts.join(" ")}" />` : "";
+      const dots = pts.map((p, i) => {
+        const [x, y] = p.split(",");
+        const d = items[i];
+        return `<circle cx="${x}" cy="${y}" r="3.2" fill="#FFFFFF" stroke="${cfg.lineColor}" stroke-width="2"
+          data-tip="${esc(d[cfg.labelKey])}|${fmtFullMoney(d[cfg.barKey])}|${fmtFullMoney(d[cfg.lineKey])}" />`;
+      }).join("");
+
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${grid}${bars}${linePath}${dots}${xLabels}</svg>`;
+      bindSvgTooltips(box, (parts) => `<strong>${esc(parts[0])}</strong><br>CY: ${parts[1]}<br>PY: ${parts[2]}`);
+    }
+
+    function renderCityDonut(containerId, cities) {
+      const box = document.getElementById(containerId);
+      if (!cities.length) { box.innerHTML = "<div style='padding:40px;text-align:center;color:#8E8C93'>No matching data</div>"; return; }
+      const total = cities.reduce((a, c) => a + c.sales, 0) || 1;
+      const cx = 102, cy = 102, r = 74, sw = 28;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      let arcs = "";
+      let legend = "";
+      cities.forEach((c, idx) => {
+        const frac = c.sales / total;
+        const dash = frac * circ;
+        const color = PALETTE[idx % PALETTE.length];
+        const isOther = c.city === "Other Cities";
+        const isSel = state.city === c.city;
+        const op = state.city === "All" || isSel ? "1" : "0.35";
+
+        arcs += `<circle class="${isOther ? "" : "clickable"}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}"
+          stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" opacity="${op}"
+          transform="rotate(-90 ${cx} ${cy})"
+          data-tip="${esc(c.city)}|${fmtFullMoney(c.sales)}|${(frac * 100).toFixed(1)}%"
+          ${isOther ? "" : `onclick="toggleFilter('city', '${esc(c.city)}')"`} />`;
+        offset += dash;
+
+        legend += `<div class="donut-row ${isSel ? "selected" : ""}" ${isOther ? "" : `onclick="toggleFilter('city', '${esc(c.city)}')"`}>
+          <span class="donut-label"><i class="legend-dot" style="background:${color}"></i><span class="donut-name">${esc(c.city)}</span></span>
+          <span><strong>${fmtMoney(c.sales)}</strong> <small style="color:#8E8C93">(${(frac * 100).toFixed(0)}%)</small></span>
+        </div>`;
+      });
+
+      box.innerHTML = `<div class="donut-wrap">
+        <div class="donut-svg-wrap">
+          <svg viewBox="0 0 204 204">
+            ${arcs}
+            <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" fill="#8E8C93">Total</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="15" font-weight="800" fill="#111111">${fmtMoney(total)}</text>
+          </svg>
+        </div>
+        <div class="donut-legend">${legend}</div>
+      </div>`;
+      bindSvgTooltips(box, (p) => `<strong>${esc(p[0])}</strong><br>Sales: ${p[1]} (${p[2]})`);
+    }
+
+    function renderChannelArea(containerId, channels) {
+      const box = document.getElementById(containerId);
+      if (!channels.length) { box.innerHTML = "<div style='padding:40px;text-align:center;color:#8E8C93'>No matching data</div>"; return; }
+      const W = 420, H = 250;
+      const pad = { top: 20, right: 24, bottom: 42, left: 54 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+      const maxVal = Math.max(1, ...channels.map((d) => Math.max(d.profit, d.profit_py)));
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + ch - (ch * i) / 4;
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#ECEAF6" stroke-width="1"/>`;
+        grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8E8C93">${fmtMoney((maxVal * i) / 4)}</text>`;
+      }
+
+      const step = channels.length > 1 ? cw / (channels.length - 1) : 0;
+      const cyPts = [], pyPts = [];
+      channels.forEach((d, i) => {
+        const x = channels.length === 1 ? pad.left + cw / 2 : pad.left + i * step;
+        const y1 = pad.top + ch - (d.profit / maxVal) * ch;
+        const y2 = pad.top + ch - (d.profit_py / maxVal) * ch;
+        cyPts.push([x, y1]);
+        pyPts.push([x, y2]);
+      });
+
+      const baseLine = pad.top + ch;
+      let areas = "";
+      if (channels.length > 1) {
+        const cyPoly = `${cyPts[0][0]},${baseLine} ` + cyPts.map((p) => p.join(",")).join(" ") + ` ${cyPts[cyPts.length - 1][0]},${baseLine}`;
+        const pyPoly = `${pyPts[0][0]},${baseLine} ` + pyPts.map((p) => p.join(",")).join(" ") + ` ${pyPts[pyPts.length - 1][0]},${baseLine}`;
+        areas += `<polygon points="${pyPoly}" fill="rgba(173, 143, 33, 0.22)" />`;
+        areas += `<polygon points="${cyPoly}" fill="rgba(39, 164, 129, 0.28)" />`;
+        areas += `<polyline fill="none" stroke="#AD8F21" stroke-width="2.2" stroke-dasharray="5 4" points="${pyPts.map((p) => p.join(",")).join(" ")}" />`;
+        areas += `<polyline fill="none" stroke="#27A481" stroke-width="2.6" points="${cyPts.map((p) => p.join(",")).join(" ")}" />`;
+      }
+
+      let markers = "";
+      channels.forEach((d, i) => {
+        const [x, y1] = cyPts[i];
+        const [, y2] = pyPts[i];
+        const tip = `${esc(d.channel)}|${fmtFullMoney(d.profit)}|${fmtFullMoney(d.profit_py)}|${fmtPct(d.margin)}`;
+        markers += `<circle class="clickable" cx="${x}" cy="${y2}" r="4.5" fill="#FFFFFF" stroke="#AD8F21" stroke-width="2" data-tip="${tip}" onclick="toggleFilter('channel', '${esc(d.channel)}')" />`;
+        markers += `<circle class="clickable" cx="${x}" cy="${y1}" r="5.5" fill="#27A481" stroke="#FFFFFF" stroke-width="2" data-tip="${tip}" onclick="toggleFilter('channel', '${esc(d.channel)}')" />`;
+        markers += `<text class="clickable" x="${x}" y="${H - 18}" text-anchor="middle" font-size="11" font-weight="700" fill="${state.channel === d.channel ? "#2D386D" : "#5D5C60"}" onclick="toggleFilter('channel', '${esc(d.channel)}')">${esc(d.channel)}</text>`;
+        markers += `<text x="${x}" y="${H - 5}" text-anchor="middle" font-size="9.5" fill="#27A481">${fmtPct(d.margin)} margin</text>`;
+      });
+
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${grid}${areas}${markers}</svg>`;
+      bindSvgTooltips(box, (p) => `<strong>${esc(p[0])}</strong><br>Profit CY: ${p[1]}<br>Profit LY: ${p[2]}<br>Margin: ${p[3]}`);
+    }
+
+    function renderCustomersBar(containerId, customers) {
+      const box = document.getElementById(containerId);
+      if (!customers.length) { box.innerHTML = "<div style='padding:40px;text-align:center;color:#8E8C93'>No matching data</div>"; return; }
+      const W = 440, H = 260;
+      const pad = { top: 10, right: 18, bottom: 20, left: 122 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+      const maxVal = Math.max(1, ...customers.map((c) => Math.max(c.sales, c.sales_py)));
+      const rowH = ch / customers.length;
+
+      let rows = "";
+      customers.forEach((c, i) => {
+        const y = pad.top + i * rowH;
+        const w1 = (c.sales / maxVal) * cw;
+        const w2 = (c.sales_py / maxVal) * cw;
+        const bh = Math.max(5, rowH * 0.36);
+        const name = c.customer.length > 17 ? c.customer.slice(0, 16) + "…" : c.customer;
+        const tip = `${esc(c.customer)}|${fmtFullMoney(c.sales)}|${fmtFullMoney(c.sales_py)}`;
+
+        rows += `<text x="${pad.left - 8}" y="${y + bh + 3}" text-anchor="end" font-size="10.5" fill="#333">${esc(name)}</text>`;
+        rows += `<rect x="${pad.left}" y="${y + 2}" width="${Math.max(2, w1).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="#2D386D" data-tip="${tip}" />`;
+        rows += `<rect x="${pad.left}" y="${y + bh + 3}" width="${Math.max(2, w2).toFixed(1)}" height="${(bh * 0.85).toFixed(1)}" rx="2" fill="#C5C2DC" data-tip="${tip}" />`;
+      });
+
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${rows}</svg>`;
+      bindSvgTooltips(box, (p) => `<strong>${esc(p[0])}</strong><br>Sales CY: ${p[1]}<br>Sales PY: ${p[2]}`);
+    }
+
+    function renderProductShare(containerId, products) {
+      const box = document.getElementById(containerId);
+      if (!products.length) return;
+      const W = 580, H = 250;
+      const pad = { top: 18, right: 18, bottom: 40, left: 46 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+      const step = cw / products.length;
+      const barW = Math.max(8, Math.min(26, step * 0.65));
+
+      let grid = "";
+      [0, 25, 50, 75, 100].forEach((pct) => {
+        const y = pad.top + ch - (ch * pct) / 100;
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#ECEAF6"/>`;
+        grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8E8C93">${pct}%</text>`;
+      });
+
+      let bars = "";
+      products.forEach((p, i) => {
+        const tot = (p.sales + p.sales_py) || 1;
+        const cyPct = p.sales / tot;
+        const pyPct = p.sales_py / tot;
+        const h1 = cyPct * ch;
+        const h2 = pyPct * ch;
+        const x = pad.left + i * step + (step - barW) / 2;
+        const tip = `${esc(p.product)}|${(cyPct * 100).toFixed(1)}%|${(pyPct * 100).toFixed(1)}%`;
+
+        bars += `<rect x="${x.toFixed(1)}" y="${(pad.top + ch - h1).toFixed(1)}" width="${barW.toFixed(1)}" height="${h1.toFixed(1)}" fill="#59A33A" data-tip="${tip}"/>`;
+        bars += `<rect x="${x.toFixed(1)}" y="${pad.top}" width="${barW.toFixed(1)}" height="${h2.toFixed(1)}" fill="#2D386D" data-tip="${tip}"/>`;
+        bars += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="9.5" fill="#5D5C60">${esc(p.product.replace("Product ", "P"))}</text>`;
+      });
+
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>`;
+      bindSvgTooltips(box, (p) => `<strong>${esc(p[0])}</strong><br>CY Share: ${p[1]}<br>PY Share: ${p[2]}`);
+    }
+
+    function renderLineChart(containerId, months) {
+      const box = document.getElementById(containerId);
+      if (!months.length) return;
+      const W = 580, H = 250;
+      const pad = { top: 18, right: 18, bottom: 40, left: 54 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+      const maxVal = Math.max(1, ...months.map((m) => Math.max(m.sales, m.sales_py)));
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + ch - (ch * i) / 4;
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#ECEAF6"/>`;
+        grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8E8C93">${fmtMoney((maxVal * i) / 4)}</text>`;
+      }
+
+      const step = months.length > 1 ? cw / (months.length - 1) : 0;
+      const pts1 = [], pts2 = [];
+      let xLabels = "";
+      const labelStep = months.length > 14 ? Math.ceil(months.length / 10) : 1;
+
+      months.forEach((m, i) => {
+        const x = months.length === 1 ? pad.left + cw / 2 : pad.left + i * step;
+        pts1.push([x, pad.top + ch - (m.sales / maxVal) * ch]);
+        pts2.push([x, pad.top + ch - (m.sales_py / maxVal) * ch]);
+        if (i % labelStep === 0) {
+          const short = m.label.slice(0, 3) + " '" + m.label.slice(-2);
+          xLabels += `<text x="${x.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="9.5" fill="#5D5C60">${esc(short)}</text>`;
+        }
+      });
+
+      const lines = months.length > 1
+        ? `<polyline fill="none" stroke="#7B1C25" stroke-width="2" stroke-dasharray="4 3" points="${pts2.map((p) => p.join(",")).join(" ")}"/>
+           <polyline fill="none" stroke="#59A33A" stroke-width="2.6" points="${pts1.map((p) => p.join(",")).join(" ")}"/>`
+        : "";
+
+      const dots = months.map((m, i) => {
+        const tip = `${esc(m.label)}|${fmtFullMoney(m.sales)}|${fmtFullMoney(m.sales_py)}`;
+        return `<circle cx="${pts1[i][0]}" cy="${pts1[i][1]}" r="3.5" fill="#59A33A" stroke="#FFF" stroke-width="1.5" data-tip="${tip}"/>`;
+      }).join("");
+
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${grid}${lines}${dots}${xLabels}</svg>`;
+      bindSvgTooltips(box, (p) => `<strong>${esc(p[0])}</strong><br>CY: ${p[1]}<br>PY: ${p[2]}`);
+    }
+
+    function renderChannelColumns(containerId, channels) {
+      const box = document.getElementById(containerId);
+      if (!channels.length) return;
+      const W = 540, H = 250;
+      const pad = { top: 18, right: 20, bottom: 40, left: 54 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+      const maxVal = Math.max(1, ...channels.map((c) => Math.max(c.profit, c.profit_py)));
+      const step = cw / channels.length;
+      const bw = Math.min(36, step * 0.28);
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + ch - (ch * i) / 4;
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#ECEAF6"/>`;
+        grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8E8C93">${fmtMoney((maxVal * i) / 4)}</text>`;
+      }
+
+      let bars = "";
+      channels.forEach((c, i) => {
+        const cx = pad.left + i * step + step / 2;
+        const h1 = (c.profit / maxVal) * ch;
+        const h2 = (c.profit_py / maxVal) * ch;
+        const tip = `${esc(c.channel)}|${fmtFullMoney(c.profit)}|${fmtFullMoney(c.profit_py)}|${fmtPct(c.margin)}`;
+        bars += `<rect x="${cx - bw - 3}" y="${pad.top + ch - h1}" width="${bw}" height="${Math.max(1, h1)}" rx="3" fill="#27A481" data-tip="${tip}"/>`;
+        bars += `<rect x="${cx + 3}" y="${pad.top + ch - h2}" width="${bw}" height="${Math.max(1, h2)}" rx="3" fill="#AD8F21" data-tip="${tip}"/>`;
+        bars += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#333">${esc(c.channel)}</text>`;
+      });
+
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>`;
+      bindSvgTooltips(box, (p) => `<strong>${esc(p[0])}</strong><br>Profit CY: ${p[1]}<br>Profit LY: ${p[2]}<br>Margin: ${p[3]}`);
+    }
+
+    function sortTable(key) {
+      if (tableSort.key === key) {
+        tableSort.dir = tableSort.dir === "desc" ? "asc" : "desc";
+      } else {
+        tableSort.key = key;
+        tableSort.dir = key === "customer" ? "asc" : "desc";
+      }
+      renderCustomerTable();
+    }
+
+    function renderCustomerTable() {
+      if (!currentData) return;
+      const q = (document.getElementById("custSearch").value || "").toLowerCase().trim();
+      let rows = currentData.charts.customers_table.filter((c) => !q || c.customer.toLowerCase().includes(q));
+      const { key, dir } = tableSort;
+      rows.sort((a, b) => {
+        const av = a[key], bv = b[key];
+        const cmp = typeof av === "string" ? av.localeCompare(bv) : av - bv;
+        return dir === "asc" ? cmp : -cmp;
+      });
+      document.getElementById("custTableBody").innerHTML = rows.map((c) => `
+        <tr>
+          <td><strong>${esc(c.customer)}</strong></td>
+          <td class="num">${fmtInt(c.orders)}</td>
+          <td class="num">${fmtInt(c.qty)}</td>
+          <td class="num">${fmtFullMoney(c.sales)}</td>
+          <td class="num">${fmtFullMoney(c.sales_py)}</td>
+          <td class="num">${fmtFullMoney(c.profit)}</td>
+          <td class="num">${fmtPct(c.margin)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function bindSvgTooltips(container, formatter) {
+      container.querySelectorAll("[data-tip]").forEach((el) => {
+        el.addEventListener("mousemove", (e) => {
+          showTip(e, formatter(el.dataset.tip.split("|")));
+        });
+        el.addEventListener("mouseleave", hideTip);
+      });
+    }
+
+    fetchDashboard();
+  </script>
+</body>
+</html>
